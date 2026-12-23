@@ -90,36 +90,18 @@ fun TvVpnScreen(
         wifiCardFocusRequester.requestFocus()
     }
 
-    val ambientGlow = when (vpnState) {
-        is VpnUiState.Connected -> GreenFg.copy(alpha = 0.08f)
-        is VpnUiState.Unavailable -> RedFg.copy(alpha = 0.06f)
-        else -> AccentCyan.copy(alpha = 0.07f)
-    }
-
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = AccentCyan,
             onPrimary = AccentCyanDark,
-            background = BgTop,
+            background = Color.Transparent,
             onBackground = TextPrimary,
             surface = PanelSurface,
             onSurface = TextPrimary
         )
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(BgTop, BgBottom)
-                    )
-                )
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(ambientGlow, Color.Transparent),
-                        radius = 900f
-                    )
-                ),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
             // Keep WebView attached (1dp, invisible, non-focusable) so router JS timers stay active
@@ -145,20 +127,12 @@ fun TvVpnScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            text = "TV Network & VPN",
-                            color = TextPrimary,
-                            fontSize = 28.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = RouterVpnController.ROUTER_URL.removePrefix("http://"),
-                            color = TextMuted,
-                            fontSize = 13.sp,
-                            letterSpacing = 0.5.sp
-                        )
-                    }
+                    Text(
+                        text = "Wi-Fi Network & VPN",
+                        color = TextPrimary,
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold
+                    )
 
                     IconButton(
                         onClick = onRefresh,
@@ -236,7 +210,7 @@ fun TvVpnScreen(
                             containerColor = RedBg,
                             focusedContainerColor = RedFocusedBg,
                             borderColor = RedFg.copy(alpha = 0.5f),
-                            focusedBorderColor = TextPrimary,
+                            focusedBorderColor = RedFg,
                             onClick = onRefresh
                         )
                         is VpnUiState.Disconnected -> VpnTileStyle(
@@ -247,7 +221,7 @@ fun TvVpnScreen(
                             containerColor = RedBg,
                             focusedContainerColor = RedFocusedBg,
                             borderColor = RedFg.copy(alpha = 0.5f),
-                            focusedBorderColor = TextPrimary,
+                            focusedBorderColor = RedFg,
                             onClick = onStartVpn
                         )
                         is VpnUiState.Connected -> VpnTileStyle(
@@ -258,7 +232,7 @@ fun TvVpnScreen(
                             containerColor = GreenBg,
                             focusedContainerColor = GreenFocusedBg,
                             borderColor = GreenFg.copy(alpha = 0.5f),
-                            focusedBorderColor = TextPrimary,
+                            focusedBorderColor = GreenFg,
                             onClick = onStopVpn
                         )
                         is VpnUiState.Transitioning -> VpnTileStyle(
@@ -276,6 +250,7 @@ fun TvVpnScreen(
 
                     StatusActionCard(
                         title = "ROUTER VPN",
+                        trailingTitle = RouterVpnController.ROUTER_URL.removePrefix("http://"),
                         value = vpnTileStyle.value,
                         subtitle = vpnTileStyle.subtitle,
                         dotColor = vpnTileStyle.dotColor,
@@ -306,7 +281,8 @@ private fun StatusActionCard(
     borderColor: Color,
     focusedBorderColor: Color,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    trailingTitle: String? = null
 ) {
     Card(
         onClick = onClick,
@@ -337,13 +313,31 @@ private fun StatusActionCard(
                 .padding(horizontal = 20.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = title,
-                color = TextSecondary,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = title,
+                    color = TextSecondary,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
+                )
+
+                if (trailingTitle != null) {
+                    Text(
+                        text = trailingTitle,
+                        color = TextSecondary.copy(alpha = 0.85f),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        letterSpacing = 0.4.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,

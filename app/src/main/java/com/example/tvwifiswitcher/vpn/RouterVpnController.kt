@@ -290,17 +290,36 @@ class RouterVpnController(context: Context) {
     }
 
     private fun classifyStatus(text: String): VpnUiState {
-        val lower = text.lowercase()
+        val lower = text.trim().lowercase()
         return when {
-            lower == "disconnected" -> VpnUiState.Disconnected(text)
-            lower.contains("connecting") ||
+            lower.contains("checking") ||
+                lower.contains("connecting") ||
                 lower.contains("disconnecting") ||
                 lower.contains("starting") ||
                 lower.contains("stopping") ||
                 lower.contains("loading") ||
                 lower.contains("updating") ||
-                text.endsWith("...") -> VpnUiState.Transitioning(text)
-            else -> VpnUiState.Connected(text)
+                lower.contains("fetching") ||
+                lower.contains("pending") ||
+                lower.contains("wait") ||
+                lower.contains("unknown") ||
+                lower == "--" ||
+                lower == "-" ||
+                lower.endsWith("...") ||
+                lower.endsWith("\u2026") -> VpnUiState.Transitioning(text)
+
+            lower.contains("disconnected") ||
+                lower.contains("stopped") ||
+                lower.contains("offline") ||
+                lower.contains("inactive") -> VpnUiState.Disconnected(text)
+
+            lower.contains("connected") ||
+                lower.contains("active") ||
+                lower.contains("online") ||
+                lower.contains("running") ||
+                lower.contains("protected") -> VpnUiState.Connected(text)
+
+            else -> VpnUiState.Transitioning(text)
         }
     }
 
