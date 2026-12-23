@@ -1,5 +1,7 @@
 # Android TV Wi-Fi Switcher (Device Owner Edition) — Build Specification
 
+This is pop up view
+
 ## 1. Project Overview
 Build a lightweight, D-pad-friendly **Android TV** application in **Kotlin** using **Jetpack Compose for TV** that allows one-click, silent Wi-Fi network switching on a personal Android TV.
 
