@@ -3,6 +3,9 @@
 ## 1. Project Overview
 Build a lightweight, D-pad-friendly **Android TV** application in **Kotlin** using **Jetpack Compose for TV** that allows one-click, silent Wi-Fi network switching on a personal Android TV.
 
+
+Main Branch
+
 Because Android 10+ restricts standard apps from silently switching Wi-Fi networks, this app is designed to run as a **Device Owner** (`DevicePolicyManager`). It includes:
 * One-click silent switching between saved Wi-Fi profiles.
 * Live display of the currently connected Wi-Fi SSID and Device Owner status.
